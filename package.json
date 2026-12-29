@@ -10,7 +10,8 @@
     "start": "electron .",
     "test": "node --test test/*.test.mjs",
     "test:brain": "node --test brain/sync.test.mjs",
-    "brain": "node brain/sync.mjs"
+    "brain": "node brain/sync.mjs",
+    "vault": "node src/vault.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Mind, MODELS } from './mind.mjs';
 import { loadSkills } from './skills.mjs';
 import { store } from './store.mjs';
+import { findVault } from './vault.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const page = path.join(here, 'window', 'index.html');
@@ -160,7 +161,11 @@ const handlers = {
   ready: () => ({ settings: facing(), broken: mind.broken }),
   ask: async (text) => {
     try {
-      return { text: await mind.ask(String(text).slice(0, 20_000), { text: (t) => send('text', t), skill: (n) => send('skill', n) }) };
+      const said = String(text).slice(0, 20_000);
+      const reply = await mind.ask(said, { text: (t) => send('text', t), skill: (n) => send('skill', n) });
+      // A page that can't be written must not cost them the answer.
+      if (reply) try { findVault()?.log(said, reply); } catch (e) { console.error(`Today's page: ${e.message}`); }
+      return { text: reply };
     } catch (e) {
       console.error(e.cause ?? e);
       return { error: e.message };
@@ -225,9 +230,11 @@ async function start() {
     store: (name) => keep(name),
     notify: (text) => { show(); send('notify', text); },
     openLink,
+    vault: findVault,
+    openNote: (file) => shell.openExternal(`obsidian://open?path=${encodeURIComponent(file)}`),
   };
   const { model, name } = settings();
-  mind = new Mind({ skills, client: await client(), model, name, confirm, context, facts: () => keep('facts').get('list') ?? [] });
+  mind = new Mind({ skills, client: await client(), model, name, confirm, context, facts: () => findVault()?.facts() ?? keep('facts').get('list') ?? [], brief: () => findVault()?.brief() ?? '' });
   mind.broken = broken;
 
   hotkey = HOTKEYS.find((k) => globalShortcut.register(k, () => { show(true); send('listen'); }));

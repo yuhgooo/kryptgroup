@@ -118,7 +118,7 @@ function fill(p, text) {
   }));
 }
 
-const DOING = { web_search: 'Looking it up', open: 'Opening it', timer: 'Setting a timer', team: 'Reading the team notes', pc_status: 'Checking the computer', remember: 'Writing that down' };
+const DOING = { web_search: 'Looking it up', open: 'Opening it', timer: 'Setting a timer', team: 'Reading the team notes', pc_status: 'Checking the computer', remember: 'Writing that down', vault: 'Looking through my notes' };
 let live = null;
 app.on('text', (t) => {
   if (!live) return;
