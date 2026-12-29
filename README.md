@@ -24,7 +24,31 @@ encrypted on your computer. Never put a key in this repo. Instead of a key you c
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-## Teach it something
+## Give it a brain
+
+Its memory can be an [Obsidian](https://obsidian.md) vault: plain notes that you and it both read and write.
+
+```
+npm run vault     # makes one in ~/Jarvis, or say "set up my vault"
+```
+
+Then in Obsidian choose **Open folder as vault** and pick that folder.
+
+| | |
+|---|---|
+| `Jarvis.md` | Its name and how it behaves. Rewrite it however you like |
+| `Memory.md` | What it always knows about you, one fact per bullet |
+| `Skills/` | Playbooks in plain words, like `Morning briefing`. Add a note to teach it something, no code needed |
+| `Daily/` | A page per day with what you two said. `log: false` at the top of `Jarvis.md` turns that off |
+| `Projects/`, `People/`, `Notes/`, `Inbox.md` | Everything else |
+
+These work with no AI: `take a note: buy milk`, `what's on my list`, `open my vault`, `open today's note`.
+
+Your vault is yours: it is not in this repo and not in the shared brain. When you ask Claude something, the notes it
+reads to answer are sent to Claude. `vault/` in this repo is only the starter that new vaults are copied from, so never
+put your own notes there.
+
+## Teach it something with code
 
 Every file in `src/skills` is one skill. Add a file, restart, done. No other file has to change, so ten people can add
 ten skills at once. If yours has a mistake, the buddy says so and carries on without it.
@@ -48,7 +72,8 @@ A skill can also have:
 | `start(ctx)` | Runs when the buddy starts |
 
 `run`, `confirm` and `start` get `ctx`: `ctx.notify(text)` speaks up later, `ctx.store(name)` remembers things on this
-computer, `ctx.openLink(url)` opens a web page.
+computer, `ctx.openLink(url)` opens a web page,
+`ctx.vault()` is the person's vault, or `null`.
 
 Ideas nobody has taken yet: music controls, volume, screenshots ("what is this?"), clipboard, calendar, weather,
 Discord, game stats, a wake word, more moods, outfits.
@@ -59,6 +84,7 @@ Discord, game stats, a wake word, more moods, outfits.
 |---|---|
 | `src/skills/` | What it can do |
 | `src/window/` | How it looks, moves, listens and speaks |
+| `src/vault.mjs`, `vault/` | Its Obsidian brain, and the starter for new ones |
 | `src/mind.mjs` | Talking to Claude and using skills |
 | `src/main.mjs` | The window, tray icon and settings |
 | `brain/` | The shared AI brain, see below |

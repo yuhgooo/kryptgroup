@@ -1,0 +1,34 @@
+{
+  "search": "-path:Templates",
+  "showTags": false,
+  "colorGroups": [
+    {
+      "query": "path:Daily",
+      "color": {
+        "a": 1,
+        "rgb": 5991298
+      }
+    },
+    {
+      "query": "path:Projects",
+      "color": {
+        "a": 1,
+        "rgb": 3524863
+      }
+    },
+    {
+      "query": "path:People",
+      "color": {
+        "a": 1,
+        "rgb": 16756794
+      }
+    },
+    {
+      "query": "path:Skills",
+      "color": {
+        "a": 1,
+        "rgb": 10320895
+      }
+    }
+  ]
+}

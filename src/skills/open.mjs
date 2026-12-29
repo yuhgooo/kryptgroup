@@ -37,7 +37,7 @@ export default {
   match(text) {
     const m = /^(?:please )?(?:open|launch|start)(?: up)? (?:the )?(.{2,60}?)(?: app)?[.!]?$/i.exec(text);
     // Longer sentences ("open the door in my game and...") are for the AI.
-    return m && (isSite(m[1]) || m[1].split(/\s+/).length <= 3) && !/\btimer\b/i.test(m[1]) ? { what: m[1] } : null;
+    return m && (isSite(m[1]) || m[1].split(/\s+/).length <= 3) && !/\b(?:timer|vault|(?:daily|today'?s) (?:note|page))\b/i.test(m[1]) ? { what: m[1] } : null;
   },
 
   async run({ what }, ctx) {

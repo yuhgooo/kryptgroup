@@ -21,8 +21,9 @@ The time in square brackets before each message is added by the app. What comes 
 
 export class Mind {
   // confirm(question) asks the person and gives true or false. context is what skills get to work with.
-  constructor({ skills, client, model, name = '', facts = () => [], confirm = async () => false, context = {} }) {
-    Object.assign(this, { skills, client, model, name, facts, confirm, context });
+  // brief() is what the vault has to say about who it is, read at the start of each conversation.
+  constructor({ skills, client, model, name = '', facts = () => [], brief = () => '', confirm = async () => false, context = {} }) {
+    Object.assign(this, { skills, client, model, name, facts, brief, confirm, context });
     this.fresh();
   }
 
@@ -68,6 +69,7 @@ export class Mind {
     // Fixed for the whole conversation: changing it halfway would throw away the cache and the model's own thinking.
     this.system ??= [
       PERSON,
+      this.brief(),
       this.name && `The person's name is ${this.name}.`,
       this.facts().length && `Things they asked you to remember:\n${this.facts().map((f) => `- ${f}`).join('\n')}`,
     ].filter(Boolean).join('\n\n');
