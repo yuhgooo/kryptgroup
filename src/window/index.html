@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self' blob:">
+<title>Krypt Buddy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mood="idle">
+
+<section id="panel" class="solid" hidden aria-label="Chat">
+  <header>
+    <span id="status" role="status">Krypt Buddy</span>
+    <button id="mute" title="Read replies out loud" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path class="wave" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10"/></svg></button>
+    <button id="fresh" title="New chat"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button id="gear" title="Settings" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
+    <button id="close" title="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+
+  <div id="log" aria-live="polite"></div>
+
+  <form id="settings" hidden>
+    <label>Claude API key
+      <input id="s-key" type="password" autocomplete="off" spellcheck="false">
+      <small id="s-key-note"></small>
+    </label>
+    <label>Model <select id="s-model"></select></label>
+    <label>Voice <select id="s-voice"></select></label>
+    <label>What should I call you? <input id="s-name" autocomplete="off" maxlength="60"></label>
+    <div class="row"><button type="button" id="s-forget" class="quiet" hidden>Remove key</button><button type="submit" class="main">Save</button></div>
+  </form>
+
+  <form id="say">
+    <input id="words" autocomplete="off" placeholder="Ask or tell me something" aria-label="Message">
+    <button type="button" id="mic" title="Talk"><svg viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="9" rx="2.5"/><path d="M4.5 10a5.5 5.5 0 0 0 11 0M10 15.5V18"/></svg></button>
+  </form>
+</section>
+
+<div id="buddy" class="solid" role="button" tabindex="0" aria-label="Krypt Buddy. Click to chat, drag to move.">
+  <svg viewBox="0 0 160 176">
+    <defs>
+      <linearGradient id="bone" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fbf4e4"/><stop offset=".6" stop-color="#eaddc2"/><stop offset="1" stop-color="#c9b78f"/></linearGradient>
+      <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8701c"/><stop offset=".3" stop-color="#f3cd77"/><stop offset=".55" stop-color="#d79d3a"/><stop offset="1" stop-color="#8f5c14"/></linearGradient>
+      <radialGradient id="visor" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#2b2e39"/><stop offset="1" stop-color="#121319"/></radialGradient>
+    </defs>
+    <ellipse id="shadow" cx="80" cy="169" rx="38" ry="5"/>
+    <g id="float">
+      <path id="shackle" d="M50 74V46a30 30 0 0 1 60 0v28" fill="none" stroke="url(#brass)" stroke-width="12" stroke-linecap="round"/>
+      <g id="hand-l"><circle cx="17" cy="112" r="9" fill="url(#brass)"/></g>
+      <g id="hand-r"><circle cx="143" cy="112" r="9" fill="url(#brass)"/></g>
+      <rect x="29" y="62" width="102" height="92" rx="27" fill="url(#bone)"/>
+      <path d="M44 71c8-5 20-5.5 33-5.5" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+      <rect x="39" y="76" width="82" height="66" rx="20" fill="url(#visor)"/>
+      <g id="eyes">
+        <g class="eye"><rect class="open" x="54" y="91" width="13" height="19" rx="6.5"/><path class="happy" d="M52 105q8.5-12 17 0"/><path class="shut" d="M52 102h17"/></g>
+        <g class="eye"><rect class="open" x="93" y="91" width="13" height="19" rx="6.5"/><path class="happy" d="M91 105q8.5-12 17 0"/><path class="shut" d="M91 102h17"/></g>
+      </g>
+      <g id="mouth"><circle cx="80" cy="119" r="5"/><path d="M80 118l4.5 13h-9z"/></g>
+    </g>
+    <g id="zzz"><text x="122" y="52">z</text><text x="134" y="36">z</text></g>
+  </svg>
+</div>
+
+<script type="module" src="buddy.js"></script>
+</body>
+</html>

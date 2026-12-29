@@ -1,0 +1,25 @@
+{
+  "name": "krypt-buddy",
+  "productName": "Krypt Buddy",
+  "version": "0.1.0",
+  "description": "A desktop buddy you can talk to",
+  "private": true,
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "test:brain": "node --test brain/sync.test.mjs",
+    "brain": "node brain/sync.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@huggingface/transformers": "^4.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}
