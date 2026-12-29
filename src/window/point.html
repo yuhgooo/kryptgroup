@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<title>Here</title>
+<link rel="stylesheet" href="point.css">
+</head>
+<body>
+<svg id="hud" viewBox="0 0 320 320" aria-hidden="true">
+  <defs>
+    <mask id="clear-center" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320">
+      <rect x="0" y="0" width="320" height="320" fill="#fff"/>
+      <circle cx="160" cy="160" r="27" fill="#000"/>
+    </mask>
+  </defs>
+
+  <g mask="url(#clear-center)">
+    <!-- Soft outward pulse rings -->
+    <g class="wave wave-a">
+      <circle class="dark-wave" cx="160" cy="160" r="39"/>
+      <circle class="gold-wave" cx="160" cy="160" r="39"/>
+    </g>
+    <g class="wave wave-b">
+      <circle class="dark-wave" cx="160" cy="160" r="39"/>
+      <circle class="gold-wave" cx="160" cy="160" r="39"/>
+    </g>
+
+    <!-- Static faint echo arcs for still=1 completeness -->
+    <g class="still-echo">
+      <path class="echo-arc" d="M213.74 106.26A76 76 0 0 1 213.74 213.74M106.26 213.74A76 76 0 0 1 106.26 106.26"/>
+    </g>
+
+    <!-- Lock-on shockwave burst -->
+    <g class="flash-wave">
+      <circle class="flash-wave-line" cx="160" cy="160" r="38.5"/>
+    </g>
+
+    <!-- Minimal inner crosshair ticks & vernier hairlines (outside r=26) -->
+    <g class="hairlines">
+      <path class="dark-hair" d="M190.50 160.00L195.00 160.00M160.00 190.50L160.00 195.00M129.50 160.00L125.00 160.00M160.00 129.50L160.00 125.00"/>
+      <path class="dark-vernier" d="M129.91 145.97A33.2 33.2 0 0 1 145.97 129.91M190.09 174.03A33.2 33.2 0 0 1 174.03 190.09"/>
+      <path class="bright-hair" d="M190.50 160.00L195.00 160.00M160.00 190.50L160.00 195.00M129.50 160.00L125.00 160.00M160.00 129.50L160.00 125.00"/>
+      <path class="deep-vernier" d="M129.91 145.97A33.2 33.2 0 0 1 145.97 129.91M190.09 174.03A33.2 33.2 0 0 1 174.03 190.09"/>
+    </g>
+
+    <!-- Primary lock ring -->
+    <g class="core">
+      <circle class="dark-core" cx="160" cy="160" r="38.5"/>
+      <circle class="gold-core glow" cx="160" cy="160" r="38.5"/>
+      <g class="core-arcs">
+        <path class="bright-core-arc glow" d="M195.70 145.58A38.5 38.5 0 0 1 195.70 174.42M174.42 195.70A38.5 38.5 0 0 1 145.58 195.70M124.30 174.42A38.5 38.5 0 0 1 124.30 145.58M145.58 124.30A38.5 38.5 0 0 1 174.42 124.30"/>
+      </g>
+    </g>
+
+    <!-- Brief bright lock-on flash ring -->
+    <circle class="flash-ring" cx="160" cy="160" r="38.5"/>
+
+    <!-- Inner counter-rotating precision tick dial (48 fine ticks) -->
+    <g class="dial-inner">
+      <g class="dial-inner-spin">
+        <path class="dark-tick-min" d="M204.42 165.85L206.20 166.08M202.69 171.44L205.59 172.22M201.39 177.14L203.05 177.83M198.28 182.10L200.88 183.60M195.54 187.27L196.97 188.37M187.27 195.54L188.37 196.97M182.10 198.28L183.60 200.88M177.14 201.39L177.83 203.05M171.44 202.69L172.22 205.59M165.85 204.42L166.08 206.20M154.15 204.42L153.92 206.20M148.56 202.69L147.78 205.59M142.86 201.39L142.17 203.05M137.90 198.28L136.40 200.88M132.73 195.54L131.63 196.97M124.46 187.27L123.03 188.37M121.72 182.10L119.12 183.60M118.61 177.14L116.95 177.83M117.31 171.44L114.41 172.22M115.58 165.85L113.80 166.08M115.58 154.15L113.80 153.92M117.31 148.56L114.41 147.78M118.61 142.86L116.95 142.17M121.72 137.90L119.12 136.40M124.46 132.73L123.03 131.63M132.73 124.46L131.63 123.03M137.90 121.72L136.40 119.12M142.86 118.61L142.17 116.95M148.56 117.31L147.78 114.41M154.15 115.58L153.92 113.80M165.85 115.58L166.08 113.80M171.44 117.31L172.22 114.41M177.14 118.61L177.83 116.95M182.10 121.72L183.60 119.12M187.27 124.46L188.37 123.03M195.54 132.73L196.97 131.63M198.28 137.90L200.88 136.40M201.39 142.86L203.05 142.17M202.69 148.56L205.59 147.78M204.42 154.15L206.20 153.92"/>
+        <path class="dark-tick-maj" d="M203.20 160.00L208.20 160.00M190.55 190.55L194.08 194.08M160.00 203.20L160.00 208.20M129.45 190.55L125.92 194.08M116.80 160.00L111.80 160.00M129.45 129.45L125.92 125.92M160.00 116.80L160.00 111.80M190.55 129.45L194.08 125.92"/>
+        <path class="dark-dial-in-arc" d="M206.51 176.93A49.5 49.5 0 0 1 173.64 207.58M113.49 143.07A49.5 49.5 0 0 1 146.36 112.42"/>
+        <path class="gold-tick-min" d="M204.42 165.85L206.20 166.08M202.69 171.44L205.59 172.22M201.39 177.14L203.05 177.83M198.28 182.10L200.88 183.60M195.54 187.27L196.97 188.37M187.27 195.54L188.37 196.97M182.10 198.28L183.60 200.88M177.14 201.39L177.83 203.05M171.44 202.69L172.22 205.59M165.85 204.42L166.08 206.20M154.15 204.42L153.92 206.20M148.56 202.69L147.78 205.59M142.86 201.39L142.17 203.05M137.90 198.28L136.40 200.88M132.73 195.54L131.63 196.97M124.46 187.27L123.03 188.37M121.72 182.10L119.12 183.60M118.61 177.14L116.95 177.83M117.31 171.44L114.41 172.22M115.58 165.85L113.80 166.08M115.58 154.15L113.80 153.92M117.31 148.56L114.41 147.78M118.61 142.86L116.95 142.17M121.72 137.90L119.12 136.40M124.46 132.73L123.03 131.63M132.73 124.46L131.63 123.03M137.90 121.72L136.40 119.12M142.86 118.61L142.17 116.95M148.56 117.31L147.78 114.41M154.15 115.58L153.92 113.80M165.85 115.58L166.08 113.80M171.44 117.31L172.22 114.41M177.14 118.61L177.83 116.95M182.10 121.72L183.60 119.12M187.27 124.46L188.37 123.03M195.54 132.73L196.97 131.63M198.28 137.90L200.88 136.40M201.39 142.86L203.05 142.17M202.69 148.56L205.59 147.78M204.42 154.15L206.20 153.92"/>
+        <path class="bright-tick-maj" d="M203.20 160.00L208.20 160.00M190.55 190.55L194.08 194.08M160.00 203.20L160.00 208.20M129.45 190.55L125.92 194.08M116.80 160.00L111.80 160.00M129.45 129.45L125.92 125.92M160.00 116.80L160.00 111.80M190.55 129.45L194.08 125.92"/>
+        <path class="deep-dial-in-arc" d="M206.51 176.93A49.5 49.5 0 0 1 173.64 207.58M113.49 143.07A49.5 49.5 0 0 1 146.36 112.42"/>
+      </g>
+    </g>
+
+    <!-- Outer segmented rotating dial (airy, sharp film-HUD arcs) -->
+    <g class="dial-outer">
+      <g class="dial-outer-spin">
+        <path class="dark-dial-main" d="M204.90 127.38A55.5 55.5 0 0 1 209.00 186.06M122.86 201.24A55.5 55.5 0 0 1 104.64 156.13M125.83 116.27A55.5 55.5 0 0 1 161.94 104.53"/>
+        <path class="dark-dial-bright" d="M194.17 203.73A55.5 55.5 0 0 1 180.79 211.46M175.30 106.65A55.5 55.5 0 0 1 189.41 112.93"/>
+        <path class="dark-dial-fine" d="M123.68 206.49A59.0 59.0 0 0 1 101.32 166.17M211.10 130.50A59.0 59.0 0 0 1 216.11 178.23"/>
+        <path class="dark-dial-dash" d="M165.80 215.20A55.5 55.5 0 0 1 133.94 209.00"/>
+
+        <path class="gold-dial-main glow" d="M204.90 127.38A55.5 55.5 0 0 1 209.00 186.06M122.86 201.24A55.5 55.5 0 0 1 104.64 156.13M125.83 116.27A55.5 55.5 0 0 1 161.94 104.53"/>
+        <path class="bright-dial-arc glow" d="M194.17 203.73A55.5 55.5 0 0 1 180.79 211.46M175.30 106.65A55.5 55.5 0 0 1 189.41 112.93"/>
+        <path class="deep-dial-fine" d="M123.68 206.49A59.0 59.0 0 0 1 101.32 166.17M211.10 130.50A59.0 59.0 0 0 1 216.11 178.23"/>
+        <path class="gold-dial-dash" d="M165.80 215.20A55.5 55.5 0 0 1 133.94 209.00"/>
+
+        <g class="dial-pips">
+          <circle class="dark-pip" cx="204.90" cy="127.38" r="2.4"/>
+          <circle class="dark-pip" cx="209.00" cy="186.06" r="2.4"/>
+          <circle class="dark-pip" cx="122.86" cy="201.24" r="2.4"/>
+          <circle class="dark-pip" cx="104.64" cy="156.13" r="2.4"/>
+          <circle class="bright-pip" cx="204.90" cy="127.38" r="1.2"/>
+          <circle class="bright-pip" cx="209.00" cy="186.06" r="1.2"/>
+          <circle class="bright-pip" cx="122.86" cy="201.24" r="1.2"/>
+          <circle class="bright-pip" cx="104.64" cy="156.13" r="1.2"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Minimal static cardinal reference ticks -->
+    <g class="cardinals">
+      <path class="dark-card" d="M221.50 160.00L229.00 160.00M160.00 221.50L160.00 229.00M98.50 160.00L91.00 160.00M160.00 98.50L160.00 91.00"/>
+      <path class="gold-card" d="M221.50 160.00L229.00 160.00M160.00 221.50L160.00 229.00M98.50 160.00L91.00 160.00M160.00 98.50L160.00 91.00"/>
+    </g>
+
+    <!-- Four flying corner locking brackets -->
+    <g class="bracket br-tl">
+      <path class="dark-br" d="M106.58 131.60L103.05 129.72A64.5 64.5 0 0 1 129.72 103.05L131.60 106.58"/>
+      <path class="dark-ear" d="M104.13 120.88A68.2 68.2 0 0 1 120.88 104.13"/>
+      <path class="dark-fin" d="M111.78 111.78L108.73 108.73"/>
+      <path class="dark-chev" d="M113.63 117.65L118.00 118.00L117.65 113.63"/>
+      <path class="bright-br glow" d="M106.58 131.60L103.05 129.72A64.5 64.5 0 0 1 129.72 103.05L131.60 106.58"/>
+      <path class="gold-ear" d="M104.13 120.88A68.2 68.2 0 0 1 120.88 104.13"/>
+      <path class="gold-fin" d="M111.78 111.78L108.73 108.73"/>
+      <path class="bright-chev" d="M113.63 117.65L118.00 118.00L117.65 113.63"/>
+    </g>
+
+    <g class="bracket br-tr">
+      <path class="dark-br" d="M188.40 106.58L190.28 103.05A64.5 64.5 0 0 1 216.95 129.72L213.42 131.60"/>
+      <path class="dark-ear" d="M199.12 104.13A68.2 68.2 0 0 1 215.87 120.88"/>
+      <path class="dark-fin" d="M208.22 111.78L211.27 108.73"/>
+      <path class="dark-chev" d="M202.35 113.63L202.00 118.00L206.37 117.65"/>
+      <path class="bright-br glow" d="M188.40 106.58L190.28 103.05A64.5 64.5 0 0 1 216.95 129.72L213.42 131.60"/>
+      <path class="gold-ear" d="M199.12 104.13A68.2 68.2 0 0 1 215.87 120.88"/>
+      <path class="gold-fin" d="M208.22 111.78L211.27 108.73"/>
+      <path class="bright-chev" d="M202.35 113.63L202.00 118.00L206.37 117.65"/>
+    </g>
+
+    <g class="bracket br-br">
+      <path class="dark-br" d="M213.42 188.40L216.95 190.28A64.5 64.5 0 0 1 190.28 216.95L188.40 213.42"/>
+      <path class="dark-ear" d="M215.87 199.12A68.2 68.2 0 0 1 199.12 215.87"/>
+      <path class="dark-fin" d="M208.22 208.22L211.27 211.27"/>
+      <path class="dark-chev" d="M206.37 202.35L202.00 202.00L202.35 206.37"/>
+      <path class="bright-br glow" d="M213.42 188.40L216.95 190.28A64.5 64.5 0 0 1 190.28 216.95L188.40 213.42"/>
+      <path class="gold-ear" d="M215.87 199.12A68.2 68.2 0 0 1 199.12 215.87"/>
+      <path class="gold-fin" d="M208.22 208.22L211.27 211.27"/>
+      <path class="bright-chev" d="M206.37 202.35L202.00 202.00L202.35 206.37"/>
+    </g>
+
+    <g class="bracket br-bl">
+      <path class="dark-br" d="M131.60 213.42L129.72 216.95A64.5 64.5 0 0 1 103.05 190.28L106.58 188.40"/>
+      <path class="dark-ear" d="M120.88 215.87A68.2 68.2 0 0 1 104.13 199.12"/>
+      <path class="dark-fin" d="M111.78 208.22L108.73 211.27"/>
+      <path class="dark-chev" d="M117.65 206.37L118.00 202.00L113.63 202.35"/>
+      <path class="bright-br glow" d="M131.60 213.42L129.72 216.95A64.5 64.5 0 0 1 103.05 190.28L106.58 188.40"/>
+      <path class="gold-ear" d="M120.88 215.87A68.2 68.2 0 0 1 104.13 199.12"/>
+      <path class="gold-fin" d="M111.78 208.22L108.73 211.27"/>
+      <path class="bright-chev" d="M117.65 206.37L118.00 202.00L113.63 202.35"/>
+    </g>
+
+    <!-- Delicate connector stem to label plate (only when label exists) -->
+    <g class="stem">
+      <path class="dark-stem" d="M160 229.0L160 239.0"/>
+      <path class="gold-stem" d="M160 229.0L160 239.0"/>
+      <path class="dark-diamond" d="M160 236.2L162.8 239.0L160 241.8L157.2 239.0Z"/>
+      <path class="bright-diamond" d="M160 237.4L161.6 239.0L160 240.6L158.4 239.0Z"/>
+    </g>
+  </g>
+</svg>
+
+<div id="plate" hidden>
+  <span class="corner c-tl" aria-hidden="true"></span>
+  <span class="corner c-tr" aria-hidden="true"></span>
+  <span class="corner c-bl" aria-hidden="true"></span>
+  <span class="corner c-br" aria-hidden="true"></span>
+  <span id="sizer" aria-hidden="true"></span>
+  <span id="label"></span>
+</div>
+
+<script src="point.js"></script>
+</body>
+</html>

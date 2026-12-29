@@ -39,6 +39,9 @@ button svg { display: block; width: 100%; fill: none; stroke: currentColor; stro
 .it { max-width: 96%; }
 .bad { color: var(--red); }
 .it a { color: var(--amber); cursor: pointer; }
+#log > .noted { color: var(--dim); font-size: 12px; }
+.noted .quiet { padding: 0 8px; margin-left: 4px; font-size: 12px; text-decoration: underline; }
+.undone { opacity: .6; }
 .ask { padding: 12px; border: 1px solid var(--amber); border-radius: 12px; }
 .ask div, .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
 .main, .quiet { padding: 5px 16px; }
@@ -53,10 +56,17 @@ button svg { display: block; width: 100%; fill: none; stroke: currentColor; stro
 ::placeholder { color: var(--dim); }
 [data-mood='listening'] #mic { background: var(--amber); color: #241700; }
 
-#settings { padding: 4px 16px 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+#settings { padding: 4px 16px 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 #settings label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dim); }
 #settings input, #settings select { width: 100%; font: inherit; font-size: 14px; color: var(--bone); background: var(--raise); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
 #settings small { font-size: 12px; line-height: 1.4; }
+
+/* ── The sign that it can see the screen ── */
+#watching { flex: none; display: flex; align-items: center; gap: 6px; margin-right: 8px; padding: 3px 12px 3px 8px; font-size: 12.5px; color: var(--amber); background: var(--ink); border: 1px solid var(--amber); border-radius: 99px; }
+#watching svg { width: 17px; }
+#watching:hover { color: var(--red); border-color: var(--red); }
+#watching[data-state='looking'], #watching[data-state='teaching'] { background: var(--amber); color: #241700; }
+#watching[data-state='skipping'], #watching[data-state='away'], #watching[data-state='full'], #watching[data-state='stuck'] { color: var(--dim); border-color: var(--line); }
 
 /* ── The character ── */
 #buddy { flex: none; width: 128px; margin-right: 6px; cursor: grab; border-radius: 40px; touch-action: none; }
@@ -108,4 +118,29 @@ button svg { display: block; width: 100%; fill: none; stroke: currentColor; stro
 #zzz text + text { animation-delay: .8s !important; }
 @keyframes drift { 0%, 100% { opacity: 0; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-3px); } }
 
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+/* ── The hologram ── */
+[data-look='orb'] { --ink: #0a0e16; --raise: #151b27; --line: #3a3426; }
+#orb, [data-look='orb'] #buddy > svg { display: none; }
+body:not([data-look], [data-warm]) #buddy { visibility: hidden; } /* until it is known which look it has */
+[data-look='orb'] #orb { display: block; width: 100%; height: 100%; }
+[data-look='orb'] #buddy { width: 216px; height: 216px; margin: 0; border-radius: 50%; transition: width .35s cubic-bezier(.3, 1.3, .5, 1), height .35s cubic-bezier(.3, 1.3, .5, 1); }
+[data-look='orb'] #buddy { position: relative; }
+#readout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+[data-look='orb']:not([data-warm]) #panel:not([hidden]) ~ #buddy { width: 168px; height: 168px; }
+[data-look='orb'] #panel { box-shadow: 0 0 0 1px rgb(255 170 50 / .1), 0 6px 14px rgb(0 0 0 / .35); }
+
+[data-calm] *, [data-calm] *::before { animation: none !important; transition: none !important; }
+[data-warm] #panel, [data-warm] #readout { opacity: .004; animation: none; pointer-events: none; } /* see warm() in buddy.js */
+[data-warm] #buddy > svg { display: none; }
+
+/* ── Between the two sizes ── see 'leaving' and 'size' in buddy.js */
+[data-size='big'] { animation: dawn .5s ease-out; }
+@keyframes dawn { from { background-color: transparent; } }
+[data-size='big']::before { transition: opacity .4s; }
+[data-leaving] { background: transparent !important; transition: background-color .45s ease-in; }
+[data-leaving]::before, [data-leaving] #bar, [data-leaving] #panel, [data-leaving] #brain, [data-leaving] #names, [data-leaving] #watching { opacity: 0 !important; transition: opacity .25s; }
+[data-moving] { opacity: 0; background: transparent !important; animation: none; }
+[data-moving]::before { opacity: 0 !important; transition: none; }
+[data-moving] #buddy { transition: none !important; }
+[data-note] { cursor: pointer; }
+[data-size='big'] #status[data-rest] { visibility: hidden; } /* its name is at the top already */

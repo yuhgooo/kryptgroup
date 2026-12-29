@@ -24,6 +24,14 @@ function arm(ctx, t) {
   }, Math.max(0, t.at - Date.now())));
 }
 
+// For the big screen, which shows them running down.
+export const timers = (ctx) => all(ctx).map(({ id, label, at, seconds: s }) => ({ id, label, at, seconds: s }));
+export function stopTimer(ctx, id) {
+  clearTimeout(running.get(id));
+  running.delete(id);
+  save(ctx, all(ctx).filter((t) => t.id !== id));
+}
+
 export default {
   name: 'timer',
   description: 'Set, list or cancel timers and reminders. For a reminder at a clock time, work out the seconds until then.',

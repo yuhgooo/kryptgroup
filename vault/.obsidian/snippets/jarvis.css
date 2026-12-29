@@ -1,0 +1,132 @@
+/* The Jarvis look. Turn it off in Settings > Appearance > CSS snippets.
+   Change the four colours below to make it yours. Light mode is left as Obsidian made it. */
+.theme-dark {
+  --j-glow: 255, 174, 58;    /* gold: Jarvis, projects */
+  --j-warm: 255, 112, 66;    /* ember: things to do, people */
+  --j-mind: 104, 178, 255;   /* ice blue: skills */
+  --j-calm: 108, 140, 176;   /* steel: days */
+
+  --background-primary: #070c14;
+  --background-primary-alt: #0b131f;
+  --background-secondary: #0a111b;
+  --background-secondary-alt: #080e17;
+  --background-modifier-border: rgba(var(--j-glow), .16);
+  --background-modifier-border-hover: rgba(var(--j-glow), .35);
+  --background-modifier-border-focus: rgba(var(--j-glow), .6);
+  --background-modifier-hover: rgba(var(--j-glow), .08);
+  --background-modifier-form-field: #0b1522;
+  --titlebar-background: #080e17;
+  --titlebar-background-focused: #080e17;
+  --tab-container-background: #080e17;
+  --divider-color: rgba(var(--j-glow), .12);
+  --text-normal: #dce2ea;
+  --text-muted: #97a3b3;
+  --text-faint: #5d748c;
+  --text-highlight-bg: rgba(var(--j-warm), .28);
+  --nav-item-background-active: rgba(var(--j-glow), .14);
+  --nav-item-color-active: #fff3dc;
+  --code-background: #0c1624;
+  --font-hud: Bahnschrift, "DIN Alternate", "Barlow", var(--font-interface-theme), "Segoe UI", sans-serif;
+  --h1-font: var(--font-hud); --h2-font: var(--font-hud); --h3-font: var(--font-hud);
+  --h1-color: #fff1d6;
+  --h2-color: rgb(var(--j-glow));
+  --h3-color: #f0cf97;
+  --h1-weight: 600; --h2-weight: 600; --h3-weight: 600;
+  --link-decoration: none;
+  --link-external-decoration: none;
+  --checkbox-radius: 4px;
+  --checkbox-border-color: rgba(var(--j-glow), .55);
+}
+
+/* ── Every note ── */
+
+.theme-dark :is(.markdown-rendered h1, .HyperMD-header-1) { text-shadow: 0 0 22px rgba(var(--j-glow), .45); }
+.theme-dark .markdown-rendered h2 { padding-bottom: .25em; border-bottom: 1px solid rgba(var(--j-glow), .2); }
+.theme-dark .markdown-rendered a.internal-link:hover { text-shadow: 0 0 10px rgba(var(--j-glow), .8); }
+.theme-dark .workspace-tab-header.is-active { box-shadow: inset 0 2px 0 rgb(var(--j-glow)); }
+.theme-dark .markdown-rendered pre { border: 1px solid rgba(var(--j-glow), .14); }
+
+/* A light per folder, in the same colours as the graph. */
+.theme-dark .nav-folder-title:is([data-path="Daily"], [data-path="Projects"], [data-path="People"], [data-path="Skills"], [data-path="Notes"]) .nav-folder-title-content::after {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; vertical-align: middle;
+  background: rgb(var(--dot)); box-shadow: 0 0 8px rgb(var(--dot));
+}
+.theme-dark .nav-folder-title { --dot: var(--j-calm); }
+.theme-dark .nav-folder-title[data-path="Projects"] { --dot: var(--j-glow); }
+.theme-dark .nav-folder-title[data-path="People"] { --dot: var(--j-warm); }
+.theme-dark .nav-folder-title[data-path="Skills"] { --dot: var(--j-mind); }
+
+/* ── Home ── */
+
+.jarvis-home { --file-line-width: 1060px; }
+.jarvis-home :is(.metadata-container, .metadata-add-button) { display: none !important; }
+.theme-dark .jarvis-home:is(.markdown-preview-view, .markdown-source-view) {
+  background: radial-gradient(ellipse 70% 420px at 50% 0, rgba(var(--j-glow), .13), transparent) no-repeat;
+}
+.jarvis-home :is(h1, .HyperMD-header-1) { text-align: center; text-transform: uppercase; letter-spacing: .32em; text-indent: .32em; margin: 0; }
+
+/* The hologram: five pictures on top of each other, each turning its own way */
+.callout[data-callout="core"] { background: none; border: 0; padding: 0; margin: 0 auto; width: min(380px, 100%); mix-blend-mode: normal; box-shadow: none; overflow: visible; }
+.callout[data-callout="core"] > .callout-title { display: none; }
+.cm-embed-block:has(> .markdown-rendered > .callout[data-callout="core"], > .callout[data-callout="core"], > * > .callout[data-callout="core"]):hover { box-shadow: none; }
+.callout[data-callout="core"] > .callout-content { position: relative; aspect-ratio: 1; padding: 0; background: none; perspective: 900px; pointer-events: none; }
+.callout[data-callout="core"] p { margin: 0; }
+.callout[data-callout="core"] br { display: none; }
+.callout[data-callout="core"] .internal-embed { position: absolute; inset: 0; margin: 0; mix-blend-mode: screen; will-change: transform; }
+.callout[data-callout="core"] .internal-embed img { display: block; width: 100%; height: 100%; max-width: none; border-radius: 0; }
+.callout[data-callout="core"] [src*="orb-ring"] { animation: j-turn 110s linear infinite; }
+.callout[data-callout="core"] [src*="orb-gauge"] { animation: j-rock 23s ease-in-out infinite alternate; }
+.callout[data-callout="core"] [src*="orb-sphere"] { animation: j-sway 13s ease-in-out infinite alternate; }
+.callout[data-callout="core"] [src*="orb-sweep"] { animation: j-sweep 17s ease-in-out infinite alternate; }
+.callout[data-callout="core"] [src*="orb-core"] { animation: j-turn 9s linear infinite, j-breathe 3.6s ease-in-out infinite; }
+.callout[data-callout="core"] .internal-embed img { animation: none; } /* the rules above match the picture inside as well */
+@keyframes j-turn { to { rotate: 360deg; } }
+@keyframes j-rock { from { transform: rotate(-9deg); } to { transform: rotate(15deg); } }
+@keyframes j-sway { from { transform: rotateY(-24deg) rotateX(5deg); opacity: .75; } to { transform: rotateY(24deg) rotateX(-5deg); opacity: 1; } }
+@keyframes j-sweep { from { transform: rotateY(20deg) rotate(-10deg); } to { transform: rotateY(-20deg) rotate(12deg); } }
+@keyframes j-breathe { 50% { scale: .9; opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .callout[data-callout="core"] .internal-embed { animation: none !important; } }
+
+/* The line under the name, and its three buttons */
+.callout[data-callout="nav"] { background: none; border: 0; padding: 0; margin: 6px 0 22px; mix-blend-mode: normal; text-align: center; color: var(--text-muted); }
+.callout[data-callout="nav"] > .callout-title { display: none; }
+.callout[data-callout="nav"] > .callout-content { padding: 0; background: none; }
+.callout[data-callout="nav"] a.internal-link {
+  display: inline-block; margin: 4px; padding: 5px 16px; border-radius: 99px; font-size: .88em; text-decoration: none;
+  border: 1px solid rgba(var(--j-glow, 255, 174, 58), .35); background: rgba(var(--j-glow, 255, 174, 58), .08); transition: background .2s, box-shadow .2s;
+}
+.callout[data-callout="nav"] a.internal-link:hover { background: rgba(var(--j-glow, 255, 174, 58), .2); box-shadow: 0 0 16px rgba(var(--j-glow, 255, 174, 58), .3); }
+
+/* The panels: one callout that holds the others in a grid */
+.callout[data-callout="hud"] { background: none; border: 0; padding: 0; box-shadow: none; mix-blend-mode: normal; overflow: visible; }
+.callout[data-callout="hud"] > .callout-title { display: none; }
+.callout[data-callout="hud"] > .callout-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; padding: 0; background: none; }
+.callout[data-callout="hud"] > .callout-content > .callout { margin: 0; }
+
+.callout[data-callout="todo"] { --callout-color: var(--j-warm, 255, 112, 66); --callout-icon: lucide-list-checks; }
+.callout[data-callout="project"] { --callout-color: var(--j-glow, 255, 174, 58); --callout-icon: lucide-rocket; }
+.callout[data-callout="recent"] { --callout-color: var(--j-calm, 108, 140, 176); --callout-icon: lucide-history; }
+.callout[data-callout="skill"] { --callout-color: var(--j-mind, 104, 178, 255); --callout-icon: lucide-sparkles; }
+
+.jarvis-home .callout .callout {
+  position: relative; mix-blend-mode: normal; padding: 14px 16px; border-radius: 10px;
+  border: 1px solid rgba(var(--callout-color), .28);
+  background: linear-gradient(160deg, rgba(var(--callout-color), .1), rgba(var(--callout-color), .03) 55%);
+  transition: border-color .2s, box-shadow .2s;
+}
+.jarvis-home .callout .callout:hover { border-color: rgba(var(--callout-color), .65); box-shadow: 0 0 26px rgba(var(--callout-color), .16); }
+.jarvis-home .callout .callout .callout-title { font-family: var(--font-hud); letter-spacing: .12em; text-transform: uppercase; font-size: .85em; }
+
+/* Obsidian's own lists, without their toolbars */
+.jarvis-home .internal-query { border: 0; margin: 0; }
+.jarvis-home .internal-query-header { display: none; }
+.jarvis-home .internal-query .search-result-container { background: none; border: 0; padding: 0; max-height: 300px; }
+.jarvis-home .internal-query .search-result-file-matches { background: none; border: 0; box-shadow: none; }
+.jarvis-home .internal-query .search-result-file-match { position: relative; border: 0; background: none; padding: 3px 8px 3px 28px; color: var(--text-normal); }
+/* The list shows the note's raw "- [ ] ". In an even-width font that is six characters wide, so it can be slid out of
+   sight and a drawn box put in its place. */
+.jarvis-home .internal-query .search-result-file-match::before { content: ""; position: absolute; left: 6px; top: 6px; width: 12px; height: 12px; border: 1.5px solid rgba(var(--callout-color), .75); border-radius: 3px; }
+.jarvis-home .internal-query .search-result-file-matched-text { display: inline-block; overflow: hidden; text-indent: -6ch; background: none; color: inherit; font-family: var(--font-monospace); vertical-align: top; }
+.jarvis-home .bases-header { display: none; }
+.jarvis-home .bases-embed, .jarvis-home .bases-embed * { border-color: rgba(var(--callout-color), .14) !important; }
+.jarvis-home .bases-embed :is(.bases-view, .bases-table-container, .bases-tbody, .bases-tr, .bases-td, .bases-thead) { background: none !important; }
