@@ -1,19 +1,93 @@
 // The character and the chat bubble.
+import { stage } from './big.js';
+import { greeting, USUAL } from './greeting.js';
+import { orb } from './orb.js';
+import { readout } from './readout.js';
+import { WAKE } from './wake.js';
+
 const { app } = window;
 const $ = (id) => document.getElementById(id);
 const panel = $('panel'), log = $('log'), words = $('words'), status = $('status'), buddy = $('buddy'), eyes = $('eyes'), mouth = $('mouth');
 
 let settings = {}, busy = false, turn = 0;
 
+// ── Looks: the hologram, or the padlock ──
+
+const less = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => less.matches && settings.motion !== 'full';
+
+const screen = stage(app, { calm: () => calm(), town: () => { showSettings(true); $('s-town').focus(); } });
+
+let ball; // undefined until it is first wanted, null when this computer can't draw it
+function dress() {
+  if (settings.look !== 'lock' && ball === undefined) {
+    try { ball = orb($('orb')); } catch (e) { console.error(e); ball = null; }
+  }
+  const on = Boolean(ball) && settings.look !== 'lock';
+  document.body.dataset.look = on ? 'orb' : 'lock';
+  document.body.toggleAttribute('data-calm', calm());
+  ball?.calm(calm());
+  ball?.mood(document.body.dataset.mood);
+  if (on) ball.start(); else ball?.stop();
+  screen.dress();
+}
+less.addEventListener('change', () => { if (settings.look) dress(); });
+app.on('seen', (yes) => { screen.seen(yes); if (!yes) ball?.stop(); else if (settings.look) dress(); });
+
+// Draws everything once where nobody sees it, before the hologram appears: the first time is slow, and would stutter.
+async function warm() {
+  if (settings.look === 'lock' || calm()) return;
+  document.body.setAttribute('data-warm', '');
+  panel.hidden = $('readout').hidden = false;
+  const pen = $('readout').getContext('2d'), frame = () => new Promise(requestAnimationFrame);
+  for (let i = 1; i < 12; i++) { readout(pen, WAKE * i / 12, WAKE); await frame(); }
+  pen.clearRect(0, 0, 480, 480);
+  $('readout').hidden = true;
+  if (document.body.hasAttribute('data-warm')) panel.hidden = !screen.on; // unless it was opened for real meanwhile
+  document.body.removeAttribute('data-warm');
+}
+
+// The hologram puts itself together. Done when it is all there, at once when there is nothing to show.
+function wakeUp() {
+  if (document.body.dataset.look !== 'orb' || calm()) return Promise.resolve();
+  const over = $('readout'), pen = over.getContext('2d'), whole = ball.wake();
+  over.hidden = false;
+  return new Promise((done) => {
+    let last = -1;
+    const tick = () => {
+      const t = ball.waking();
+      if (t === last && document.body.dataset.look === 'orb') return requestAnimationFrame(tick); // nothing new to draw
+      last = t;
+      const going = t < whole && document.body.dataset.look === 'orb';
+      pen.clearRect(0, 0, over.width, over.height);
+      if (going) { readout(pen, t, whole); return requestAnimationFrame(tick); }
+      over.hidden = true;
+      done();
+    };
+    tick();
+  });
+}
+
+// How loud it is, 0 to 1: you while it listens, or it while it talks.
+function loud(level, lips = '') {
+  mouth.style.transform = lips;
+  ball?.level(level);
+  screen.level(level);
+}
+
 // ── Mood ──
 
-const REST = 'Krypt Buddy';
+let called = 'Krypt Buddy'; // its name, shown while it rests
 const NAP = 4 * 60_000;
 let restTimer, napTimer;
 
-function mood(name, text = REST) {
+function mood(name, text = called) {
   document.body.dataset.mood = name;
+  ball?.mood(name);
+  screen.mood(name);
   status.textContent = text;
+  status.toggleAttribute('data-rest', text === called);
+  $('state').textContent = text === called ? '' : text;
   clearTimeout(restTimer);
   clearTimeout(napTimer);
   if (name === 'happy') restTimer = setTimeout(mood, 2_000, 'idle');
@@ -24,6 +98,10 @@ const is = (...names) => names.includes(document.body.dataset.mood);
 const rest = () => { if (!busy && !hearing && !talking()) mood('idle'); };
 
 app.on('cursor', (x, y) => {
+  if (ball) {
+    const b = buddy.getBoundingClientRect(), dx = x - b.x - b.width / 2, dy = b.y + b.height / 2 - y, far = Math.max(300, Math.hypot(dx, dy));
+    ball.look(dx / far, dy / far);
+  }
   if (is('sleepy')) {
     const b = buddy.getBoundingClientRect();
     if (Math.hypot(x - b.x - b.width / 2, y - b.y - b.height / 2) < 160) mood('idle');
@@ -40,6 +118,7 @@ app.on('cursor', (x, y) => {
 
 let solid;
 document.addEventListener('mousemove', (e) => {
+  if (screen.on) return;
   const now = Boolean(grip) || Boolean(document.elementFromPoint(e.clientX, e.clientY)?.closest('.solid'));
   if (now !== solid) app.solid(solid = now);
 });
@@ -48,6 +127,7 @@ let grip = null;
 buddy.addEventListener('pointerdown', (e) => {
   if (e.button) return;
   buddy.setPointerCapture(e.pointerId);
+  if (screen.on) return;
   grip = { x: e.screenX, y: e.screenY, moved: false };
   app.drag('start');
 });
@@ -67,25 +147,86 @@ buddy.addEventListener('pointercancel', () => { grip = null; app.drag('end'); })
 buddy.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
 buddy.addEventListener('contextmenu', () => { open(); showSettings(true); });
 
+// ── The big screen: drag its brain around, click on a note to read it ──
+
+$('who').textContent = '';
+$('grow').addEventListener('click', () => app.size('big'));
+$('to-small').addEventListener('click', () => app.size('small'));
+$('to-window').addEventListener('click', () => app.zoom());
+$('to-tray').addEventListener('click', () => app.hide());
+
+const PARTS = '#bar, #day, #activity, #note, #panel, #watching';
+let pull = null;
+document.addEventListener('pointerdown', (e) => {
+  if (!screen.on || e.button || e.target.closest(PARTS)) return;
+  pull = { x: e.clientX, y: e.clientY, far: 0 };
+  document.documentElement.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', (e) => {
+  if (!screen.on) return;
+  if (pull) {
+    const dx = e.clientX - pull.x, dy = e.clientY - pull.y;
+    pull = { x: e.clientX, y: e.clientY, far: pull.far + Math.hypot(dx, dy) };
+    if (pull.far > 5) screen.spin(dx, dy);
+  } else document.body.toggleAttribute('data-note', Boolean(e.target.closest(PARTS) ? screen.hover(null) : screen.hover(e.clientX, e.clientY)));
+});
+document.addEventListener('pointerup', (e) => {
+  const still = pull && pull.far <= 5;
+  pull = null;
+  if (!still) return;
+  const name = screen.hover(e.clientX, e.clientY), b = buddy.getBoundingClientRect();
+  if (name) screen.show(name);
+  else if (Math.hypot(e.clientX - b.x - b.width / 2, e.clientY - b.y - b.height / 2) < b.width * .4) tap();
+});
+document.addEventListener('pointercancel', () => { pull = null; });
+// On the big screen the character is there to talk to: the chat is always open.
+function tap() {
+  if (busy) app.stop();
+  else if (talking()) { hush(); rest(); }
+  else listen();
+}
+
+app.on('leaving', async (grow, small) => {
+  if (screen.on) await screen.leave(small);
+  document.body.toggleAttribute('data-moving', true); // unseen while the window jumps
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  app.left();
+});
+app.on('size', async ({ big, from }) => {
+  document.body.removeAttribute('data-leaving');
+  if (!big) panel.hidden = !busy && !hearing && !talking();
+  screen.set(big, from);
+  solid = undefined;
+  if (big) { open(); log.scrollTop = log.scrollHeight; }
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  document.body.removeAttribute('data-moving');
+  if (big) setTimeout(screen.arrive, from ? 350 : 0);
+});
+app.on('activity', screen.doing);
+app.on('changed', screen.changed);
+
+const hello = () => greeting(settings.greeting, settings.name);
 function open() {
   if (is('sleepy')) mood('idle');
-  if (!panel.hidden) return;
+  const warm = document.body.hasAttribute('data-warm');
+  document.body.removeAttribute('data-warm');
+  if (!panel.hidden && !warm) return;
   panel.hidden = false;
   if (!log.childElementCount) {
-    add('it', settings.connected
-      ? `Hi${settings.name ? ` ${settings.name}` : ''}. What do you need?`
-      : 'Hi, I\'m Krypt Buddy. Try "timer 5 minutes", "open notepad" or "who is working on what". To really talk with me, add a Claude API key in settings.');
+    if (settings.connected || settings.greeting) add('it', hello());
+    if (!settings.connected) add('it', `${settings.greeting ? '' : "Hi, I'm Krypt Buddy. "}Try "timer 5 minutes", "open notepad" or "who is working on what". To really talk with me, add a Claude API key in settings.`);
     mood('happy');
   }
   log.scrollTop = log.scrollHeight;
 }
 function toggle() {
+  if (screen.on) return tap();
   if (panel.hidden) { open(); words.focus(); } else close();
 }
 function close() {
   if (hearing) hearing.cancel();
   hush();
-  panel.hidden = true;
+  panel.hidden = !screen.on;
   rest();
 }
 document.addEventListener('keydown', (e) => {
@@ -93,6 +234,8 @@ document.addEventListener('keydown', (e) => {
   if (hearing) hearing.cancel();
   else if (busy) app.stop();
   else if (talking()) { hush(); rest(); }
+  else if (screen.on && !$('settings').hidden) showSettings(false);
+  else if (screen.on) screen.closeNote();
   else close();
 });
 
@@ -118,7 +261,7 @@ function fill(p, text) {
   }));
 }
 
-const DOING = { web_search: 'Looking it up', open: 'Opening it', timer: 'Setting a timer', team: 'Reading the team notes', pc_status: 'Checking the computer', remember: 'Writing that down', vault: 'Looking through my notes' };
+const DOING = { web_search: 'Looking it up', open: 'Opening it', timer: 'Setting a timer', team: 'Reading the team notes', pc_status: 'Checking the computer', remember: 'Writing that down', vault: 'Looking through my notes', screen: 'Using my eyes', weather: 'Checking the weather', big_screen: 'One moment' };
 let live = null;
 app.on('text', (t) => {
   if (!live) return;
@@ -176,8 +319,35 @@ app.on('confirm', (id, question) => {
   log.scrollTop = log.scrollHeight;
 });
 
+app.on('noted', (id, text) => {
+  const p = add('noted', `Noted: ${text}`), b = document.createElement('button');
+  b.className = 'quiet';
+  b.textContent = 'Undo';
+  b.addEventListener('click', async () => {
+    b.remove();
+    const gone = await app.undo(id).catch(() => false);
+    p.classList.toggle('undone', gone);
+    p.append(gone ? ' Taken back.' : ' That one was changed or gone already.');
+  });
+  p.append(b);
+  log.scrollTop = log.scrollHeight;
+});
+
+// Always on show while it can see the screen, also with the chat closed. One click ends it.
+const EYES = { watching: 'Watching', looking: 'Looking', teaching: 'Learning', waiting: 'Say when done', skipping: 'Not looking', away: 'Resting', full: 'Done for today', stuck: "Can't reach Claude" };
+app.on('watching', (state) => {
+  $('watching').hidden = !state;
+  $('watching').dataset.state = state ?? '';
+  $('watching').lastElementChild.textContent = EYES[state] ?? '';
+});
+$('watching').addEventListener('click', async () => {
+  await app.unwatch();
+  if (!panel.hidden) add('it', "I've stopped watching.");
+});
+
 app.on('notify', (text) => {
   open();
+  screen.timers();
   add('it', text);
   mood('alarm', 'Reminder');
   speak(text, 'alarm');
@@ -198,12 +368,12 @@ function speak(text, as = 'talking') {
   u.onstart = () => {
     if (!busy && !hearing) mood(as, as === 'alarm' ? 'Reminder' : 'Talking');
     clearInterval(flap);
-    flap = setInterval(() => { mouth.style.transform = `scale(${.75 + Math.random() * .75}, ${.7 + Math.random() * .9})`; }, 95);
+    flap = setInterval(() => { const open = Math.random(); loud(.15 + open * .75, `scale(${.75 + Math.random() * .75}, ${.7 + open * .9})`); }, 95);
   };
   u.onend = u.onerror = () => {
     if (talking()) return;
     clearInterval(flap);
-    mouth.style.transform = '';
+    loud(0);
     if (!is('alarm')) rest();
   };
   synth.speak(u);
@@ -219,7 +389,7 @@ function speakNew(it, last) {
 function hush() {
   synth.cancel();
   clearInterval(flap);
-  mouth.style.transform = '';
+  loud(0);
 }
 
 // ── Listening: stops by itself once you go quiet ──
@@ -251,19 +421,19 @@ async function listen() {
     tape.start();
 
     const buf = new Float32Array(meter.fftSize), from = performance.now();
-    let floor = .01, spoke = 0, loud = 0;
+    let floor = .01, spoke = 0, heard = 0;
     const watch = setInterval(() => {
       meter.getFloatTimeDomainData(buf);
       const level = Math.sqrt(buf.reduce((s, v) => s + v * v, 0) / buf.length), now = performance.now();
-      if (level > Math.max(.012, floor * 2.5)) { if (++loud >= 3) spoke = now; } else { loud = 0; floor = Math.min(.05, floor * .95 + level * .05); }
-      mouth.style.transform = `scale(${1 + Math.min(.7, level * 6)})`;
+      if (level > Math.max(.012, floor * 2.5)) { if (++heard >= 3) spoke = now; } else { heard = 0; floor = Math.min(.05, floor * .95 + level * .05); }
+      loud(level * 7, `scale(${1 + Math.min(.7, level * 6)})`);
       if (spoke ? now - spoke > QUIET : now - from > PATIENCE) end(spoke ? 'done' : 'silence');
       if (now - from > LONGEST) end('done');
     }, 50);
 
     const how = await over;
     clearInterval(watch);
-    mouth.style.transform = '';
+    loud(0);
     tape.stop();
     await stopped;
     hearing = null;
@@ -314,6 +484,14 @@ function showSettings(on) {
   $('s-model').replaceChildren(...Object.entries(settings.models).map(([id, label]) => new Option(label, id, false, id === settings.model)));
   $('s-voice').replaceChildren(new Option('Default', ''), ...synth.getVoices().map((v) => new Option(v.name, v.name, false, v.name === settings.voice)));
   $('s-name').value = settings.name;
+  $('s-look').value = settings.look;
+  $('s-motion').value = settings.motion;
+  $('s-motion-note').textContent = less.matches ? 'Animations are turned off on this computer, so I keep still unless you pick Always move.' : '';
+  $('s-greeting').value = settings.greeting;
+  $('s-greeting').placeholder = USUAL;
+  $('s-greet').value = settings.greet;
+  $('s-start').value = settings.start;
+  $('s-town').value = settings.town;
 }
 async function save(patch) {
   try { settings = await app.save(patch); return true; } catch (e) {
@@ -327,10 +505,14 @@ $('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
   const key = $('s-key').value.trim();
   $('s-key').value = '';
-  if (!(await save({ model: $('s-model').value, voice: $('s-voice').value, name: $('s-name').value, ...(key && { key }) }))) return;
+  const before = hello(), still = calm();
+  if (!(await save({ model: $('s-model').value, voice: $('s-voice').value, name: $('s-name').value, look: $('s-look').value, motion: $('s-motion').value, greeting: $('s-greeting').value, greet: $('s-greet').value, start: $('s-start').value, town: $('s-town').value, ...(key && { key }) }))) return;
+  dress();
+  screen.fresh();
   showSettings(false);
-  add('it', key ? 'Key saved. Ask me anything.' : 'Saved.');
+  add('it', key ? 'Key saved. Ask me anything.' : hello() === before ? 'Saved.' : `Saved. I'll greet you with: ${hello()}`);
   mood('happy');
+  if (still && !calm()) wakeUp(); // show what they just switched on
 });
 $('s-forget').addEventListener('click', async () => { if (await save({ key: '' })) showSettings(true); });
 $('mute').addEventListener('click', async () => {
@@ -355,11 +537,27 @@ app.on('settings', () => { open(); showSettings(true); });
 
 const first = await app.ready();
 settings = first.settings;
+$('who').textContent = status.textContent = called = first.who;
+status.toggleAttribute('data-rest', true);
+if (first.big) screen.set(true);
+else document.body.dataset.size = 'small';
+await warm();
+dress();
 $('mic').title = settings.hotkey ? `Talk (${settings.hotkey})` : 'Talk';
 $('mute').setAttribute('aria-pressed', settings.speak);
-app.solid(solid = false);
-mood('happy');
+if (!screen.on) app.solid(solid = false);
+if (screen.on) open();
+const awake = wakeUp();
+if (screen.on) setTimeout(screen.arrive, calm() ? 0 : 2_600); // while the hologram is still putting itself together
 if (first.broken.length) {
   open();
   for (const b of first.broken) add('it bad', `The skill in ${b.file} did not load: ${b.why}`);
+}
+if (settings.greet === 'start') { // the voices load a moment after the page, and the chosen one has to be there to be used
+  if (!synth.getVoices().length) await new Promise((r) => { synth.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 2_000); });
+}
+await awake;
+if (!busy && !hearing && !talking() && !is('alarm')) {
+  mood('happy');
+  if (settings.greet === 'start') { open(); speak(hello()); }
 }

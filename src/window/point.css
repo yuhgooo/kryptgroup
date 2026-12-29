@@ -1,0 +1,366 @@
+html, body {
+  margin: 0;
+  width: 320px;
+  height: 320px;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+body {
+  position: relative;
+  animation: leave 0.5s 9.4s linear forwards;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  width: 320px;
+  height: 320px;
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+/* Shared pivot for all rotating/scaling SVG groups */
+.wave,
+.flash-wave,
+.flash-ring,
+.hairlines,
+.core,
+.core-arcs,
+.dial-inner,
+.dial-inner-spin,
+.dial-outer,
+.dial-outer-spin,
+.cardinals,
+.bracket {
+  transform-box: view-box;
+  transform-origin: 160px 160px;
+}
+
+.glow {
+  filter: drop-shadow(0 0 2.1px rgb(255 154 30 / 0.72));
+}
+
+/* ── Outward radar pulse waves ── */
+.wave {
+  opacity: 0;
+  animation: wave 3.0s 0.52s ease-out infinite;
+}
+.wave-b {
+  animation-delay: 2.02s;
+}
+.dark-wave {
+  stroke: rgb(10 14 22 / 0.44);
+  stroke-width: 2.4;
+}
+.gold-wave {
+  stroke: #ffc04d;
+  stroke-width: 1.05;
+}
+
+/* Static subtle echo arcs shown only in still=1 */
+.still-echo {
+  opacity: 0;
+}
+.echo-arc {
+  stroke: rgb(255 192 77 / 0.50);
+  stroke-width: 1.0;
+  stroke-dasharray: 3 4;
+}
+
+/* ── Lock-on shockwave burst ── */
+.flash-wave {
+  opacity: 0;
+  animation: flash-wave 0.50s 0.40s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+}
+.flash-wave-line {
+  stroke: #ffe2a8;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 3px rgb(255 154 30 / 0.85));
+}
+
+/* ── Fine inner optical crosshairs ── */
+.hairlines {
+  animation: hair-in 0.34s 0.14s cubic-bezier(0.2, 1.15, 0.4, 1) backwards;
+}
+.dark-hair { stroke: rgb(10 14 22 / 0.78); stroke-width: 2.7; stroke-linecap: square; }
+.dark-vernier { stroke: rgb(10 14 22 / 0.70); stroke-width: 2.0; stroke-linecap: square; }
+.bright-hair { stroke: #ffc04d; stroke-width: 1.4; }
+.deep-vernier { stroke: #ff9a1e; stroke-width: 0.95; opacity: 0.95; }
+
+/* ── Primary lock ring ── */
+.core {
+  animation: core-in 0.45s cubic-bezier(0.22, 0.72, 0.32, 1) backwards;
+}
+.core-arcs {
+  animation: core-arcs-in 0.47s cubic-bezier(0.22, 0.72, 0.32, 1) backwards;
+}
+.dark-core { stroke: rgb(10 14 22 / 0.78); stroke-width: 3.6; }
+.gold-core { stroke: #ff9a1e; stroke-width: 1.5; }
+.bright-core-arc { stroke: #ffe2a8; stroke-width: 2.0; }
+
+/* ── Lock-on flash ring ── */
+.flash-ring {
+  stroke: #ffe2a8;
+  stroke-width: 4.5;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(255 192 77 / 0.92));
+  animation: flash-lock 0.34s 0.38s ease-out forwards;
+}
+
+/* ── Inner counter-rotating precision dial ── */
+.dial-inner {
+  animation: dial-inner-in 0.48s 0.03s cubic-bezier(0.18, 1.08, 0.32, 1) backwards;
+}
+.dial-inner-spin {
+  animation: spin-ccw 20s 0.46s linear infinite;
+}
+.dark-tick-min { stroke: rgb(10 14 22 / 0.72); stroke-width: 1.8; }
+.dark-tick-maj { stroke: rgb(10 14 22 / 0.84); stroke-width: 2.4; }
+.dark-dial-in-arc { stroke: rgb(10 14 22 / 0.74); stroke-width: 2.2; stroke-linecap: square; }
+.gold-tick-min { stroke: #ffc04d; stroke-width: 0.75; }
+.bright-tick-maj { stroke: #ffe2a8; stroke-width: 1.15; }
+.deep-dial-in-arc { stroke: #ff9a1e; stroke-width: 0.95; }
+
+/* ── Outer segmented rotating dial ── */
+.dial-outer {
+  animation: dial-outer-in 0.50s 0.02s cubic-bezier(0.18, 1.08, 0.32, 1) backwards;
+}
+.dial-outer-spin {
+  animation: spin-cw 28s 0.46s linear infinite;
+}
+.dark-dial-main { stroke: rgb(10 14 22 / 0.82); stroke-width: 3.4; stroke-linecap: square; }
+.dark-dial-bright { stroke: rgb(10 14 22 / 0.84); stroke-width: 3.8; stroke-linecap: square; }
+.dark-dial-fine { stroke: rgb(10 14 22 / 0.72); stroke-width: 2.1; stroke-linecap: square; }
+.dark-dial-dash { stroke: rgb(10 14 22 / 0.76); stroke-width: 2.4; stroke-dasharray: 2.4 5.0; }
+
+.gold-dial-main { stroke: #ffc04d; stroke-width: 1.6; }
+.bright-dial-arc { stroke: #ffe2a8; stroke-width: 2.0; }
+.deep-dial-fine { stroke: #ff9a1e; stroke-width: 0.9; }
+.gold-dial-dash { stroke: #ffc04d; stroke-width: 1.1; stroke-dasharray: 2.4 5.0; }
+
+.dark-pip { fill: #0a0e16; stroke: none; opacity: 0.9; }
+.bright-pip { fill: #ffe2a8; stroke: none; }
+
+/* ── Static cardinal bezel reference ticks ── */
+.cardinals {
+  animation: fade-in 0.26s 0.20s ease-out backwards;
+}
+.dark-card { stroke: rgb(10 14 22 / 0.80); stroke-width: 2.9; stroke-linecap: square; }
+.gold-card { stroke: #ffc04d; stroke-width: 1.45; }
+
+/* ── Four flying corner locking brackets ── */
+.dark-br { stroke: rgb(10 14 22 / 0.78); stroke-width: 3.6; stroke-linecap: square; }
+.dark-ear { stroke: rgb(10 14 22 / 0.68); stroke-width: 2.0; stroke-linecap: square; }
+.dark-fin { stroke: rgb(10 14 22 / 0.76); stroke-width: 2.4; stroke-linecap: square; }
+.dark-chev { stroke: rgb(10 14 22 / 0.78); stroke-width: 2.4; stroke-linecap: square; }
+
+.bright-br { stroke: #ffe2a8; stroke-width: 1.75; }
+.gold-ear { stroke: #ff9a1e; stroke-width: 0.95; }
+.gold-fin { stroke: #ffc04d; stroke-width: 1.2; }
+.bright-chev { stroke: #ffc04d; stroke-width: 1.2; }
+
+.br-tl { animation: fly-tl 0.45s cubic-bezier(0.24, 0.56, 0.32, 1) forwards, breathe-tl 4.0s 0.9s ease-in-out infinite; }
+.br-tr { animation: fly-tr 0.45s cubic-bezier(0.24, 0.56, 0.32, 1) forwards, breathe-tr 4.0s 0.9s ease-in-out infinite; }
+.br-br { animation: fly-br 0.45s cubic-bezier(0.24, 0.56, 0.32, 1) forwards, breathe-br 4.0s 0.9s ease-in-out infinite; }
+.br-bl { animation: fly-bl 0.45s cubic-bezier(0.24, 0.56, 0.32, 1) forwards, breathe-bl 4.0s 0.9s ease-in-out infinite; }
+
+/* ── Connector stem (shown only when label is present) ── */
+.stem {
+  opacity: 0;
+}
+body.has-label .stem {
+  opacity: 1;
+  animation: fade-in 0.22s 0.40s ease-out backwards;
+}
+.dark-stem { stroke: rgb(10 14 22 / 0.82); stroke-width: 2.4; }
+.gold-stem { stroke: #ffc04d; stroke-width: 1.0; }
+.dark-diamond { fill: #0a0e16; stroke: none; opacity: 0.9; }
+.bright-diamond { fill: #ffe2a8; stroke: none; }
+
+/* ── Label plate ── */
+#plate {
+  position: absolute;
+  left: 50%;
+  top: 239px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 284px;
+  box-sizing: border-box;
+  padding: 4px 12px 5px;
+  background: rgb(10 14 22 / 0.94);
+  border: 1px solid rgb(255 192 77 / 0.42);
+  border-radius: 2px;
+  box-shadow: 0 2px 9px rgb(0 0 0 / 0.42), inset 0 0 8px rgb(255 154 30 / 0.14);
+  animation: plate-in 0.24s 0.38s cubic-bezier(0.2, 1.15, 0.4, 1) backwards;
+}
+
+#plate[hidden] {
+  display: none;
+}
+
+.corner {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-color: #ffe2a8;
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+.c-tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.c-tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.c-bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.c-br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+#sizer,
+#label {
+  display: block;
+  font: 600 12px/1.32 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0.025em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 258px;
+}
+
+#sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#label {
+  position: absolute;
+  inset: 4px 12px 5px;
+  color: #ffe2a8;
+  text-shadow: 0 0 7px rgb(255 154 30 / 0.35);
+}
+
+#label::after {
+  content: '';
+  display: inline-block;
+  width: 2.5px;
+  height: 11px;
+  margin-left: 1.5px;
+  margin-right: -4px;
+  vertical-align: -1.5px;
+  background: #ffc04d;
+  opacity: 0;
+}
+body.typing #label::after {
+  animation: caret 0.50s steps(1, end) infinite;
+}
+body.typed-done #label::after,
+body.still #label::after {
+  display: none;
+}
+
+/* ── Keyframes (transform and opacity ONLY) ── */
+@keyframes fly-tl {
+  0%   { transform: translate(-76px, -76px) scale(1.04); opacity: 0; }
+  12%  { opacity: 1; }
+  82%  { transform: translate(2.5px, 2.5px) scale(0.99); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes fly-tr {
+  0%   { transform: translate(76px, -76px) scale(1.04); opacity: 0; }
+  12%  { opacity: 1; }
+  82%  { transform: translate(-2.5px, 2.5px) scale(0.99); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes fly-br {
+  0%   { transform: translate(76px, 76px) scale(1.04); opacity: 0; }
+  12%  { opacity: 1; }
+  82%  { transform: translate(-2.5px, -2.5px) scale(0.99); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes fly-bl {
+  0%   { transform: translate(-76px, 76px) scale(1.04); opacity: 0; }
+  12%  { opacity: 1; }
+  82%  { transform: translate(2.5px, -2.5px) scale(0.99); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes breathe-tl { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-1.6px, -1.6px); } }
+@keyframes breathe-tr { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1.6px, -1.6px); } }
+@keyframes breathe-br { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(1.6px, 1.6px); } }
+@keyframes breathe-bl { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-1.6px, 1.6px); } }
+
+@keyframes core-in {
+  0%   { transform: scale(2.15); opacity: 0; }
+  22%  { opacity: 1; }
+  80%  { transform: scale(0.95); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes core-arcs-in {
+  0%   { transform: rotate(-48deg); opacity: 0.25; }
+  100% { transform: rotate(0deg); opacity: 1; }
+}
+@keyframes hair-in {
+  0%   { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes dial-inner-in {
+  0%   { transform: scale(1.62) rotate(68deg); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes dial-outer-in {
+  0%   { transform: scale(1.56) rotate(-56deg); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes flash-lock {
+  0%   { transform: scale(0.95); opacity: 0; }
+  30%  { transform: scale(1.0); opacity: 0.96; }
+  100% { transform: scale(1.11); opacity: 0; }
+}
+@keyframes flash-wave {
+  0%   { transform: scale(1); opacity: 0.90; }
+  100% { transform: scale(2.50); opacity: 0; }
+}
+
+@keyframes wave {
+  0%   { transform: scale(1); opacity: 0.62; }
+  100% { transform: scale(2.70); opacity: 0; }
+}
+
+@keyframes spin-cw  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spin-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+@keyframes plate-in {
+  0%   { transform: translate(-50%, 7px); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 1; }
+}
+@keyframes caret {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes fade-in {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes leave {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ── Reduced motion / still=1 ── */
+.still * {
+  animation: none !important;
+}
+.still .wave,
+.still .flash-ring,
+.still .flash-wave {
+  opacity: 0;
+}
+.still .still-echo {
+  opacity: 1;
+}
+.still.has-label .stem,
+.still #plate {
+  opacity: 1;
+}

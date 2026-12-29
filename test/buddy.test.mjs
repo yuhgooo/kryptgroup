@@ -105,7 +105,7 @@ describe('skills', () => {
     r({ action: 'add', fact: 'likes tea' });
     assert.match(r({ action: 'list' }), /likes tea/);
     r({ action: 'forget', fact: 'TEA' });
-    assert.match(r({ action: 'list' }), /haven't asked/);
+    assert.match(r({ action: 'list' }), /don't know anything about you yet/);
   });
 
   it('reads who is working on what from the shared brain', () => {

@@ -13,21 +13,21 @@
       "query": "path:Projects",
       "color": {
         "a": 1,
-        "rgb": 3524863
+        "rgb": 16756282
       }
     },
     {
       "query": "path:People",
       "color": {
         "a": 1,
-        "rgb": 16756794
+        "rgb": 16740418
       }
     },
     {
       "query": "path:Skills",
       "color": {
         "a": 1,
-        "rgb": 10320895
+        "rgb": 6861567
       }
     }
   ]

@@ -5,14 +5,28 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self' blob:">
 <title>Krypt Buddy</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="big.css">
 </head>
 <body data-mood="idle">
+
+<!-- The big screen. Shown when the body has data-size="big"; the chat and the character below are in both. -->
+<header id="bar" class="big">
+  <h1 id="who">Jarvis</h1>
+  <span id="state"></span>
+  <button id="to-small" title="Shrink to the small orb"><svg viewBox="0 0 20 20"><path d="M5 14h10"/></svg></button>
+  <button id="to-window" title="Smaller or full size"><svg viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg></button>
+  <button id="to-tray" title="Close. Jarvis stays in the tray"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+</header>
+<section id="day" class="big" aria-label="Your day"></section>
+<section id="activity" class="big" aria-label="What Jarvis is doing"></section>
+<section id="note" class="big" aria-label="A note" hidden></section>
 
 <section id="panel" class="solid" hidden aria-label="Chat">
   <header>
     <span id="status" role="status">Krypt Buddy</span>
     <button id="mute" title="Read replies out loud" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path class="wave" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10"/></svg></button>
     <button id="fresh" title="New chat"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button id="grow" title="Open the big screen"><svg viewBox="0 0 20 20"><path d="M11 4h5v5M9 16H4v-5M16 4l-6 6M4 16l6-6"/></svg></button>
     <button id="gear" title="Settings" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
     <button id="close" title="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
   </header>
@@ -24,9 +38,21 @@
       <input id="s-key" type="password" autocomplete="off" spellcheck="false">
       <small id="s-key-note"></small>
     </label>
+    <label>Look <select id="s-look"><option value="orb">Hologram</option><option value="lock">Padlock</option></select></label>
+    <label>Movement <select id="s-motion"><option value="auto">Same as this computer</option><option value="full">Always move</option></select>
+      <small id="s-motion-note"></small>
+    </label>
     <label>Model <select id="s-model"></select></label>
     <label>Voice <select id="s-voice"></select></label>
     <label>What should I call you? <input id="s-name" autocomplete="off" maxlength="60"></label>
+    <label>Greeting <input id="s-greeting" autocomplete="off" maxlength="200">
+      <small>{name} becomes your name, {time} becomes morning, afternoon or evening. Leave it empty for the usual one.</small>
+    </label>
+    <label>Greet me <select id="s-greet"><option value="open">When I open the chat</option><option value="start">Out loud, when you start</option></select></label>
+    <label>Open as <select id="s-start"><option value="big">The big screen</option><option value="small">The small orb</option></select></label>
+    <label>Your town <input id="s-town" autocomplete="off" maxlength="80" placeholder="Like Berlin, or Paris, Texas">
+      <small>For the weather. Only the town goes to Open-Meteo, a free weather service. Leave it empty for no weather.</small>
+    </label>
     <div class="row"><button type="button" id="s-forget" class="quiet" hidden>Remove key</button><button type="submit" class="main">Save</button></div>
   </form>
 
@@ -36,7 +62,11 @@
   </form>
 </section>
 
+<button id="watching" class="solid" hidden title="Click to stop"><svg viewBox="0 0 20 20"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.4"/></svg><span></span></button>
+
 <div id="buddy" class="solid" role="button" tabindex="0" aria-label="Krypt Buddy. Click to chat, drag to move.">
+  <canvas id="orb" width="480" height="480"></canvas>
+  <canvas id="readout" width="480" height="480" hidden></canvas>
   <svg viewBox="0 0 160 176">
     <defs>
       <linearGradient id="bone" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fbf4e4"/><stop offset=".6" stop-color="#eaddc2"/><stop offset="1" stop-color="#c9b78f"/></linearGradient>
@@ -60,6 +90,9 @@
     <g id="zzz"><text x="122" y="52">z</text><text x="134" y="36">z</text></g>
   </svg>
 </div>
+
+<canvas id="brain" class="big"></canvas>
+<div id="names" class="big"></div>
 
 <script type="module" src="buddy.js"></script>
 </body>

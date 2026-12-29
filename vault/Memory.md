@@ -1,4 +1,4 @@
 # Memory
 
-Everything Jarvis always knows about me, one fact per bullet. Say "remember that..." or write here yourself.
+Everything Jarvis always knows about me, one fact per bullet. Jarvis adds to it when I tell it something lasting, or when I say "remember that...". I can write here too.
 

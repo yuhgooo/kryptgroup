@@ -9,17 +9,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { scrub } from './secrets.mjs';
 
 const STARTER = fileURLToPath(new URL('../vault', import.meta.url));
 const FOLDERS = ['Daily', 'Notes', 'People', 'Projects', 'Skills', 'Templates'];
 const HOME = path.join(os.homedir(), 'Jarvis');
 const BIG = 1_000_000;
 
+const linked = new Map(); // the links in a note, by file, until it changes: web() is asked often
+
 const isVault = (dir) => fs.existsSync(path.join(dir, 'Jarvis.md'));
 const plain = (s) => s.toLowerCase();
 const two = (n) => String(n).padStart(2, '0');
 const day = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 const oneLine = (s) => s.replace(/\s+/g, ' ').trim();
+const short = (s, most) => (s.length > most ? `${s.slice(0, most).trimEnd()}...` : s);
+// Words that are in every note and say nothing about which one is meant.
+const COMMON = new Set('a an and are about at be but by can did do does for from had has have he her his how i if in is it its me my of on or our she so tell that the their them they this to was we were what when where which who why will with you your'.split(' '));
 
 export function createVault(dir = HOME) {
   const copy = (from, to) => {
@@ -146,16 +152,18 @@ export class Vault {
     });
   }
 
-  // The best notes for some words, each with the lines around them. A word in the title counts for more.
+  // The best notes for some words, each with the lines that fit best. A word in the title counts for more, and so does
+  // one that few notes have. Of two that fit as well, the page of the later day comes first.
   search(words, most = 6) {
-    const want = [...new Set(plain(words).match(/[\p{L}\p{N}]{2,}/gu) ?? [])];
-    return this.#all().map(({ name, text }) => {
-      const title = plain(name), body = plain(text);
-      const score = want.reduce((s, w) => s + (title.includes(w) ? 3 : 0) + (body.includes(w) ? 1 : 0), 0);
-      return { name, text, score };
-    }).filter((n) => n.score).sort((a, b) => b.score - a.score || (a.name < b.name ? 1 : -1)).slice(0, most).map(({ name, text }) => {
+    const all = [...new Set(plain(words).match(/[\p{L}\p{N}]{2,}/gu) ?? [])], telling = all.filter((w) => !COMMON.has(w));
+    // "painting" also finds "painted".
+    const want = [...new Set((telling.length ? telling : all).map((w) => { const root = w.replace(/(?:ing|ed|es|s)$/, ''); return root.length > 3 ? root : w; }))];
+    const notes = this.#all().map((n) => ({ ...n, title: plain(n.name), body: plain(n.text) }));
+    const weight = new Map(want.map((w) => [w, Math.log(1 + notes.length / (1 + notes.filter((n) => n.title.includes(w) || n.body.includes(w)).length))]));
+    const worth = (s) => want.reduce((sum, w) => sum + (s.includes(w) ? weight.get(w) : 0), 0);
+    return notes.map(({ name, text, title, body }) => ({ name, text, score: worth(title) * 3 + worth(body) })).filter((n) => n.score).sort((a, b) => b.score - a.score || (a.name < b.name ? 1 : -1)).slice(0, most).map(({ name, text }) => {
       const lines = text.split('\n').filter((l) => l.trim());
-      const hits = lines.filter((l) => want.some((w) => plain(l).includes(w)));
+      const hits = lines.map((l, i) => ({ l, i, worth: worth(plain(l)) })).filter((h) => h.worth).sort((a, b) => b.worth - a.worth || a.i - b.i).slice(0, 6).sort((a, b) => a.i - b.i).map((h) => h.l);
       return { name, text: (hits.length ? hits : lines).slice(0, 6).map((l) => l.trim().slice(0, 300)).join('\n') };
     });
   }
@@ -166,6 +174,28 @@ export class Vault {
       .flatMap(({ name, text }) => [...text.matchAll(/^\s*[-*] \[ \] +(\S.*)$/gm)].map((m) => ({ name, text: m[1].trim() })));
   }
 
+  // Ticks a task off, or back on. False when it is not in the note any more.
+  tick(note, task, done = true) {
+    const name = this.find(note), lines = name ? this.read(name).split('\n') : [];
+    const i = lines.findIndex((l) => { const m = /^\s*[-*] \[([ xX])\] +(\S.*)$/.exec(l); return m && (m[1] === ' ') === done && m[2].trim() === task; });
+    if (i < 0) return false;
+    lines[i] = lines[i].replace(/\[[ xX]\]/, done ? '[x]' : '[ ]');
+    this.#put(name, lines.join('\n'));
+    return true;
+  }
+
+  // Every note, when it changed, and which others it links to, for drawing them. Not the ones that are only tools.
+  web() {
+    const all = this.names().filter((n) => !/^Templates\/|^CLAUDE$/.test(n)), full = new Map(all.map((n, i) => [plain(n), i])), title = new Map(all.map((n, i) => [plain(path.posix.basename(n)), i]));
+    return all.map((name, me) => {
+      const file = this.file(name), { size, mtimeMs } = fs.statSync(file);
+      let known = linked.get(file);
+      if (known?.at !== mtimeMs) linked.set(file, known = { at: mtimeMs, to: size > BIG ? [] : [...load(file).matchAll(/(?<!!)\[\[([^\]|#\n]+)/g)].map(([, l]) => plain(l.trim().replace(/\.md$/i, ''))) });
+      const links = [...new Set(known.to.map((l) => full.get(l) ?? title.get(l)))].filter((i) => i !== undefined && i !== me);
+      return { name, folder: name.includes('/') ? name.slice(0, name.indexOf('/')) : '', at: mtimeMs, links };
+    });
+  }
+
   // ── Memory.md: one fact per bullet ──
 
   facts() {
@@ -173,6 +203,16 @@ export class Vault {
   }
 
   addFact(fact) { this.append('Memory', `- ${oneLine(fact)}`); }
+
+  // Puts another fact in the place of this one, or takes it out when there is none. False when it is not there.
+  changeFact(old, now) {
+    const lines = this.facts().includes(old) ? this.read('Memory').split('\n') : [];
+    const i = lines.findLastIndex((l) => /^[-*] /.test(l) && l.slice(2).trim() === old);
+    if (i < 0) return false;
+    lines.splice(i, 1, ...(now ? [`- ${oneLine(now)}`] : []));
+    this.#put('Memory', lines.join('\n'));
+    return true;
+  }
 
   // Takes over the facts the app kept before there was a vault.
   adopt(box) {
@@ -205,7 +245,20 @@ export class Vault {
     if (props.log === 'false') return;
     const name = this.today(now);
     const head = /^## Talks\s*$/m.test(this.read(name)) ? '' : '\n## Talks\n';
-    this.append(name, `${head}\n**${two(now.getHours())}:${two(now.getMinutes())} You:** ${oneLine(you)}\n**${props.name || 'Jarvis'}:** ${oneLine(it)}`);
+    this.append(name, `${head}\n**${two(now.getHours())}:${two(now.getMinutes())} You:** ${oneLine(scrub(you))}\n**${props.name || 'Jarvis'}:** ${oneLine(scrub(it))}`);
+  }
+
+  // The last things that were said, oldest first, so a new conversation can carry on from there.
+  recent(now = new Date(), most = 8) {
+    if (this.persona().props.log === 'false') return '';
+    const from = `Daily/${day(new Date(now.getFullYear(), now.getMonth() - 1, now.getDate()))}`, to = `Daily/${day(now)}`;
+    const talks = [];
+    for (const name of this.names().filter((n) => /^Daily\/\d{4}-\d\d-\d\d$/.test(n) && n >= from && n <= to).reverse()) {
+      const page = [...this.read(name).matchAll(/^\*\*(\d\d:\d\d) You:\*\* (.*)\n\*\*[^*\n]+:\*\* (.*)$/gm)];
+      talks.unshift(...page.slice(-(most - talks.length)).map(([, at, you, it]) => `${name.slice(6)} ${at} They said: ${short(you, 240)}\nYou said: ${short(it, 400)}`));
+      if (talks.length >= most) break;
+    }
+    return talks.join('\n');
   }
 
   // ── What the AI is told at the start of a conversation ──
@@ -225,7 +278,7 @@ export class Vault {
       return `- ${n}${when ? `: ${when.slice(0, 200)}` : ''}`;
     });
     return [
-      `Your brain is their Obsidian vault, which you reach with the vault skill. Look there before saying you do not know something about them, their projects or people. Daily/ has a page per day with what you two said, so that is where past conversations are. Link notes like [[Title]]. Notes are shown in Obsidian, so in them markdown is welcome.`,
+      `Your brain is their Obsidian vault, which you reach with the vault skill. Look there before saying you do not know something about them, their projects or people; if one search finds nothing, try other words for it. Daily/ has a page per day with what you two said, so that is where past conversations are. Link notes like [[Title]]. Notes are shown in Obsidian, so in them markdown is welcome.`,
       body && `Who you are, in their own words. For your name and manner this goes above everything before it:\n${props.name ? `Your name is ${props.name}.\n` : ''}${body.slice(0, 6000)}`,
       books.length && `Playbooks they wrote for you. When one fits, read it with the vault skill first and follow it:\n${books.join('\n')}`,
     ].filter(Boolean).join('\n\n');
